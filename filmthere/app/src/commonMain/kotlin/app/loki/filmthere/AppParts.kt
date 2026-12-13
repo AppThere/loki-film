@@ -27,9 +27,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import app.loki.kit.DockPanel
-import app.loki.kit.EngineClient
-import app.loki.kit.RailTool
+import com.appthere.loki.kit.DockPanel
+import com.appthere.loki.kit.EngineClient
+import com.appthere.loki.kit.RailTool
 import com.composables.icons.lucide.ChevronLeft
 import com.composables.icons.lucide.ChevronRight
 import com.composables.icons.lucide.ChevronsLeft
@@ -130,18 +130,18 @@ fun OptionsBar(tool: String, tools: List<RailTool>, state: JsonElement?, run: (S
 fun ToolFooter(state: JsonElement?, run: (String, JsonObject) -> Unit) {}
 
 // Open, save, import and export are the desktop's file dialogs; the engine takes paths.
-val APP_ACTIONS: List<app.loki.kit.RibbonItem> = listOf(
-    app.loki.kit.RibbonItem("app.open", "Open Project…", ""),
-    app.loki.kit.RibbonItem("app.import", "Import Media…", ""),
-    app.loki.kit.RibbonItem("app.save", "Save", ""),
-    app.loki.kit.RibbonItem("app.saveAs", "Save As…", ""),
-    app.loki.kit.RibbonItem("app.exportVideo", "Export as H.264…", ""),
+val APP_ACTIONS: List<com.appthere.loki.kit.RibbonItem> = listOf(
+    com.appthere.loki.kit.RibbonItem("app.open", "Open Project…", ""),
+    com.appthere.loki.kit.RibbonItem("app.import", "Import Media…", ""),
+    com.appthere.loki.kit.RibbonItem("app.save", "Save", ""),
+    com.appthere.loki.kit.RibbonItem("app.saveAs", "Save As…", ""),
+    com.appthere.loki.kit.RibbonItem("app.exportVideo", "Export as H.264…", ""),
 )
 val APP_ACTION_IDS: Set<String> = APP_ACTIONS.map { it.id }.toSet()
 
-fun withAppActions(tabs: List<app.loki.kit.RibbonTab>): List<app.loki.kit.RibbonTab> = app.loki.kit.addToFileMenu(tabs, APP_ACTIONS)
+fun withAppActions(tabs: List<com.appthere.loki.kit.RibbonTab>): List<com.appthere.loki.kit.RibbonTab> = com.appthere.loki.kit.addToFileMenu(tabs, APP_ACTIONS)
 
-suspend fun appAction(id: String, state: JsonElement?, io: app.loki.kit.FileIo) {
+suspend fun appAction(id: String, state: JsonElement?, io: com.appthere.loki.kit.FileIo) {
     val d = docOf(state)
     fun cmd(command: String, params: JsonObject) = buildJsonObject { put("command", command); put("params", params) }
     suspend fun saveTo(p: String, command: String, params: JsonObject, then: String) {

@@ -40,8 +40,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import app.loki.kit.EngineClient
-import app.loki.kit.EngineException
+import com.appthere.loki.kit.EngineClient
+import com.appthere.loki.kit.EngineException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -56,7 +56,7 @@ import kotlinx.serialization.json.put
 
 /** What the surface needs of the engine: its JSON calls, and a page as pixels. */
 interface SurfaceEngine {
-    val transport: app.loki.kit.EngineTransport
+    val transport: com.appthere.loki.kit.EngineTransport
     fun renderPage(page: Int, scale: Float): PageBitmap?
 }
 

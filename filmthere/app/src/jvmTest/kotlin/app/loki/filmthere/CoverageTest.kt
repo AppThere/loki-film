@@ -1,11 +1,11 @@
 package app.loki.filmthere
 
-import app.loki.kit.buildParams
-import app.loki.kit.coverageProblems
-import app.loki.kit.parseCommands
-import app.loki.kit.parseParamForm
-import app.loki.kit.parseRibbon
-import app.loki.kit.runShotScript
+import com.appthere.loki.kit.buildParams
+import com.appthere.loki.kit.coverageProblems
+import com.appthere.loki.kit.parseCommands
+import com.appthere.loki.kit.parseParamForm
+import com.appthere.loki.kit.parseRibbon
+import com.appthere.loki.kit.runShotScript
 import kotlinx.serialization.json.Json
 import java.io.File
 import kotlin.test.Test

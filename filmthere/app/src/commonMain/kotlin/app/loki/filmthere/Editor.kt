@@ -21,11 +21,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
-import app.loki.kit.LaneTimeline
-import app.loki.kit.LocalWorkspace
-import app.loki.kit.TimelineClip
-import app.loki.kit.TimelineLane
-import app.loki.kit.TimelineMark
+import com.appthere.loki.kit.LaneTimeline
+import com.appthere.loki.kit.LocalWorkspace
+import com.appthere.loki.kit.TimelineClip
+import com.appthere.loki.kit.TimelineLane
+import com.appthere.loki.kit.TimelineMark
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonPrimitive

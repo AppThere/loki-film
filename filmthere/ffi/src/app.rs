@@ -63,7 +63,8 @@ pub(crate) fn render(inner: &mut Inner, page: u32, scale: f32, max_pixels: u64) 
     }
     let t = inner.s.playhead();
     let opts = RenderOptions { scale, ..RenderOptions::default() };
-    let (pw, ph, rgba) = filmcraft_render::render_sequence_rgba8(&inner.s.project, seq, t, opts, &inner.s.media.provider(inner.s.project.clone(), inner.s.services.clone()));
+    let (pw, ph, rgba) =
+        filmcraft_render::render_sequence_rgba8(&inner.s.project, seq, t, opts, &inner.s.media.provider(inner.s.project.clone(), inner.s.services.clone()));
     if rgba.len() != pw * ph * 4 {
         return None;
     }
