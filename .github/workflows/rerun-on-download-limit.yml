@@ -1,0 +1,60 @@
+name: Re-run after a download limit
+
+# A run of the Loki Film workflow sometimes fails with no code at fault: Maven Central refuses the runner with
+# "429 Too Many Requests" while Gradle downloads libraries. This workflow re-runs the failed jobs of such a run once,
+# a few minutes later, and only such a run: a failed job's log must show a refused download. A real build or test
+# failure is left alone, and so is a run that a newer run on the same branch has replaced, since re-running it would
+# cancel the newer one through the workflow's concurrency group.
+
+on:
+  workflow_run:
+    workflows: ["Loki Film"]
+    types: [completed]
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  rerun:
+    name: re-run after a download limit
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Re-run the failed jobs when a download was refused
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          WORKFLOW_ID: ${{ github.event.workflow_run.workflow_id }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          EVENT: ${{ github.event.workflow_run.event }}
+        run: |
+          set -euo pipefail
+
+          refused=""
+          for job in $(gh api "repos/$REPO/actions/runs/$RUN_ID/attempts/1/jobs?per_page=100" \
+            --jq '.jobs[] | select(.conclusion == "failure") | .id'); do
+            if gh api "repos/$REPO/actions/jobs/$job/logs" | grep -Eq 'status code 429|429 Too Many Requests'; then
+              refused="$job"
+              break
+            fi
+          done
+          if [[ -z "$refused" ]]; then
+            echo "No failed job of run $RUN_ID shows a refused download; not re-running."
+            exit 0
+          fi
+
+          # The limit lasts a little while: a re-run straight away would meet it again.
+          sleep 180
+
+          latest=$(gh api "repos/$REPO/actions/workflows/$WORKFLOW_ID/runs?branch=$BRANCH&event=$EVENT&per_page=1" \
+            --jq '.workflow_runs[0].id')
+          if [[ "$latest" != "$RUN_ID" ]]; then
+            echo "Run $latest has replaced run $RUN_ID on $BRANCH; not re-running."
+            exit 0
+          fi
+
+          echo "Job $refused was refused a download (HTTP 429); re-running the failed jobs of run $RUN_ID."
+          gh api -X POST "repos/$REPO/actions/runs/$RUN_ID/rerun-failed-jobs" --silent
