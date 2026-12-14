@@ -36,10 +36,35 @@ jobs:
         pkg-config libxkbcommon-dev libwayland-dev libx11-dev libxcb1-dev libxcursor-dev libxrandr-dev
         libxi-dev libfontconfig1-dev libfreetype-dev mesa-vulkan-drivers libasound2-dev libvulkan1 xvfb
         xauth
-      # Loki Kit and the suite's versions come from Loki Text, checked out beside this repository at its main, where
-      # the Compose folder's settings look for it (../../loki-text/loki-text).
+      # Gradle's downloads, before the checks. Maven Central refuses runners that download too much at once ("429 Too
+      # Many Requests"), so the setup asks Google's mirror of it first, gives Gradle longer retries, and fetches the
+      # libraries the checks use: .github/gradle/maven-mirror.init.gradle.kts says how. Pushes to main keep what it
+      # fetched in the cache, which every run restores first, so most runs download nothing from Maven at all.
+      # Loki Kit and the suite's versions come from Loki Text, checked out here beside this repository at its main,
+      # where the Compose folder's settings look for it (../../loki-text/loki-text).
+      setup-command: |
+        git clone --depth 1 https://github.com/AppThere/loki-text.git ../loki-text
+        mkdir -p ~/.gradle/init.d
+        cp .github/gradle/maven-mirror.init.gradle.kts ~/.gradle/init.d/
+        printf '%s\n' \
+          systemProp.org.gradle.internal.network.retry.max.attempts=6 \
+          systemProp.org.gradle.internal.network.retry.initial.backOff=4000 >> ~/.gradle/gradle.properties
+        export JAVA_HOME="$JAVA_HOME_21_X64"
+        cd filmthere
+        ./gradlew ciFetchDependencies --no-daemon --console=plain
+      # The downloaded libraries and the Gradle distribution, under a new key whenever a build file here changes. The
+      # versions themselves are Loki Text's, so a version it changes is fetched (from the mirror first) until a build
+      # file here changes too.
+      cache-paths: |
+        ~/.gradle/caches/modules-2
+        ~/.gradle/wrapper/dists
+        !~/.gradle/caches/modules-2/*.lock
+        !~/.gradle/caches/modules-2/gc.properties
+      cache-key: loki-film-gradle-v1
+      cache-key-files: |-
+        filmthere/**/*.gradle.kts
+        filmthere/gradle/wrapper/gradle-wrapper.properties
       command: |
         export JAVA_HOME="$JAVA_HOME_21_X64"
-        git clone --depth 1 https://github.com/AppThere/loki-text.git ../loki-text
         xvfb-run --auto-servernum filmthere/scripts/check.sh
       timeout-minutes: 60
