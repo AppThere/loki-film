@@ -44,43 +44,43 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import app.loki.kit.AllCommandsDialog
-import app.loki.kit.CommandBar
-import app.loki.kit.CanvasWorkspace
-import app.loki.kit.FileIo
-import app.loki.kit.LocalWorkspace
-import app.loki.kit.WorkspaceContext
+import com.appthere.loki.kit.AllCommandsDialog
+import com.appthere.loki.kit.CommandBar
+import com.appthere.loki.kit.CanvasWorkspace
+import com.appthere.loki.kit.FileIo
+import com.appthere.loki.kit.LocalWorkspace
+import com.appthere.loki.kit.WorkspaceContext
 import androidx.compose.runtime.CompositionLocalProvider
-import app.loki.kit.DocumentTab
-import app.loki.kit.MenuBar
-import app.loki.kit.StatusBar
-import app.loki.kit.ToolRail
-import app.loki.kit.RailTool
-import app.loki.kit.CommandFormDialog
-import app.loki.kit.CommandInfo
-import app.loki.kit.CraftTheme
-import app.loki.kit.craftTypography
-import app.loki.kit.EngineClient
-import app.loki.kit.EngineException
-import app.loki.kit.EngineTransport
-import app.loki.kit.PaneContent
-import app.loki.kit.PaneList
-import app.loki.kit.PaneRow
-import app.loki.kit.ResultDialog
-import app.loki.kit.RibbonTab
-import app.loki.kit.describeResult
-import app.loki.kit.parseCommands
-import app.loki.kit.parseRibbon
+import com.appthere.loki.kit.DocumentTab
+import com.appthere.loki.kit.MenuBar
+import com.appthere.loki.kit.StatusBar
+import com.appthere.loki.kit.ToolRail
+import com.appthere.loki.kit.RailTool
+import com.appthere.loki.kit.CommandFormDialog
+import com.appthere.loki.kit.CommandInfo
+import com.appthere.loki.kit.CraftTheme
+import com.appthere.loki.kit.craftTypography
+import com.appthere.loki.kit.EngineClient
+import com.appthere.loki.kit.EngineException
+import com.appthere.loki.kit.EngineTransport
+import com.appthere.loki.kit.PaneContent
+import com.appthere.loki.kit.PaneList
+import com.appthere.loki.kit.PaneRow
+import com.appthere.loki.kit.ResultDialog
+import com.appthere.loki.kit.RibbonTab
+import com.appthere.loki.kit.describeResult
+import com.appthere.loki.kit.parseCommands
+import com.appthere.loki.kit.parseRibbon
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Menu
 import com.composables.icons.lucide.Search
 import com.composables.icons.lucide.Settings
-import app.loki.kit.MenuSheet
-import app.loki.kit.MenuSheetState
-import app.loki.kit.TouchTopBar
-import app.loki.kit.isTouchPlatform
-import app.loki.kit.parseChord
-import app.loki.kit.shortcutKeys
+import com.appthere.loki.kit.MenuSheet
+import com.appthere.loki.kit.MenuSheetState
+import com.appthere.loki.kit.TouchTopBar
+import com.appthere.loki.kit.isTouchPlatform
+import com.appthere.loki.kit.parseChord
+import com.appthere.loki.kit.shortcutKeys
 import app.loki.filmthere.dialogs.TRANSLATED_DIALOGS
 import app.loki.filmthere.dialogs.TranslatedDialog
 import kotlinx.coroutines.Dispatchers
@@ -135,7 +135,7 @@ fun App(
     publishFile: (path: String) -> Unit = {},
     surface: @Composable (revision: Int, modifier: Modifier) -> Unit = { _, modifier -> SurfacePlaceholder(modifier) },
     /** Set where the platform has a menu bar (macOS): it shows the engine's menus, so the in-window ones go. */
-    menuBridge: app.loki.kit.MenuBridge? = null,
+    menuBridge: com.appthere.loki.kit.MenuBridge? = null,
 ) = CraftTheme(LightColors, DarkColors, craftTypography(), START_THEME) { themeChoice, setTheme, _ ->
     val engine = remember(transport) { EngineClient(transport) }
     DisposableEffect(engine) { onDispose { engine.close() } }
@@ -146,7 +146,7 @@ fun App(
     var status by remember { mutableStateOf("") }
     var catalog by remember { mutableStateOf<List<CommandInfo>>(emptyList()) }
     var ribbon by remember { mutableStateOf<List<RibbonTab>>(emptyList()) }
-    var shortcuts by remember { mutableStateOf<Map<app.loki.kit.Chord, String>>(emptyMap()) }
+    var shortcuts by remember { mutableStateOf<Map<com.appthere.loki.kit.Chord, String>>(emptyMap()) }
     var disabled by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var on by remember { mutableStateOf<Set<String>>(emptySet()) }
     var showCommands by remember { mutableStateOf(false) }
@@ -227,7 +227,7 @@ fun App(
         val commands = onEngine { commands() }.getOrElse { status = "engine.commands failed: ${it.message}"; null }
         catalog = parseCommands(commands, PROFILE)
         ribbon = withAppActions(parseRibbon(commands, PROFILE))
-        shortcuts = commands?.let { runCatching { app.loki.kit.parseShortcuts(it) }.getOrNull() }.orEmpty()
+        shortcuts = commands?.let { runCatching { com.appthere.loki.kit.parseShortcuts(it) }.getOrNull() }.orEmpty()
     }
     LaunchedEffect(revision) {
         val (d, o) = parseState(onEngine { commandState() }.getOrNull())
@@ -240,7 +240,7 @@ fun App(
             menuBridge.ribbon = ribbon
             menuBridge.disabled = disabled
             menuBridge.on = on
-            menuBridge.runner = { id -> if (id == app.loki.kit.MENU_COMMANDS) showCommands = true else run(id) }
+            menuBridge.runner = { id -> if (id == com.appthere.loki.kit.MENU_COMMANDS) showCommands = true else run(id) }
         }
     }
 
