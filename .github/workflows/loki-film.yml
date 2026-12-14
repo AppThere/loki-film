@@ -1,0 +1,45 @@
+name: Loki Film
+
+# The checks of Loki Film's Compose front end (filmthere/), which `cargo xtask ci` doesn't run, as it is a Cargo
+# workspace of its own: filmthere/scripts/check.sh says what they are. In a file of its own so that syncing ci.yml from
+# upstream never touches it. No paths filter: a change to any engine crate can break these tests.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to a PR branch cancels its older run; every push to main runs to the end.
+concurrency:
+  group: loki-film-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  tests:
+    # The suite's shared gate, as in ci.yml, running Loki Film's tests in place of `cargo xtask ci`.
+    uses: storytold/craft-common-actions/.github/workflows/gate.yml@main
+    with:
+      # Its own dependency-cache entry: the `gate` one is ci.yml's.
+      cache-name: loki-film
+      # Gradle needs the Android SDK to configure :app, and freeing disk space deletes it.
+      free-disk-space: false
+      # The tests pass without craft-fonts, so it isn't checked out.
+      craft-fonts-ref: ""
+      targets: ""
+      tools: ""
+      # ci.yml's packages, which the engine needs to build, and xvfb: the app's tests draw windows, which need a
+      # display.
+      packages: >-
+        pkg-config libxkbcommon-dev libwayland-dev libx11-dev libxcb1-dev libxcursor-dev libxrandr-dev
+        libxi-dev libfontconfig1-dev libfreetype-dev mesa-vulkan-drivers libasound2-dev libvulkan1 xvfb
+        xauth
+      # Loki Kit and the suite's versions come from Loki Text, checked out beside this repository at its main, where
+      # the Compose folder's settings look for it (../../loki-text/loki-text).
+      command: |
+        export JAVA_HOME="$JAVA_HOME_21_X64"
+        git clone --depth 1 https://github.com/AppThere/loki-text.git ../loki-text
+        xvfb-run --auto-servernum filmthere/scripts/check.sh
+      timeout-minutes: 60
